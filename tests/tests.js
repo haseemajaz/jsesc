@@ -276,7 +276,26 @@ describe('common usage', function() {
 			}),
 			'{\n\t\'foo\\0bar\\uFFFDbaz\': \'foo\\0bar\\uFFFDbaz\'\n}',
 			'Stringifying a flat object with `compact: false`'
-		);
+	);
+	assert.equal(
+		jsesc(JSON.parse('{\"__proto__\": [\"a\", 2]}')),
+		"{['__proto__']:['a',2]}",
+		'Stringifying an object with an own `__proto__` property'
+	);
+	assert.equal(
+		jsesc(JSON.parse('{\"__proto__\": 1}'), {
+			'compact': false
+		}),
+		"{\n\t['__proto__']: 1\n}",
+		'Stringifying an own `__proto__` property with `compact: false`'
+	);
+	assert.equal(
+		jsesc(JSON.parse('{\"__proto__\": 1}'), {
+			'json': true
+		}),
+		'{\"__proto__\":1}',
+		'Stringifying an own `__proto__` property with `json: true`'
+	);
 		assert.equal(
 			jsesc(['a', 'b', 'c'], {
 				'compact': false,
