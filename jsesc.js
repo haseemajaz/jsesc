@@ -251,9 +251,16 @@ const jsesc = (argument, options) => {
 			increaseIndentation();
 			forOwn(argument, (key, value) => {
 				isEmpty = false;
-				result.push(
+			// A plain `'__proto__': value` entry would hit the
+			// `Object.prototype.__proto__` setter instead of creating an own
+			// property, so emit a computed key. JSON output is unchanged,
+			// since JSON object keys never invoke the setter.
+			const renderedKey = !json && key == '__proto__'
+				? '[' + jsesc(key, options) + ']'
+				: jsesc(key, options);
+			result.push(
 					(compact ? '' : indent) +
-					jsesc(key, options) + ':' +
+					renderedKey + ':' +
 					(compact ? '' : ' ') +
 					jsesc(value, options)
 				);
